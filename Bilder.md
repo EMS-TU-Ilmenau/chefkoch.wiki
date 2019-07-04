@@ -1,1 +1,0 @@
-![](C:\Users\Sophie Altenburg\Documents\TU Ilmenau\6. Semester\Bachelorarbeit\ba-sophie-altenburg)
