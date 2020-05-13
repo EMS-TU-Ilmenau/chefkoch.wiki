@@ -4,8 +4,8 @@ Purpose of these pages is to lay down the architecture to be developed.
 
 # Main topics
 ### [Purpose](purpose)
-### [Frontend (chef command line tool, module API)](Architecture/frontend)
-### [Backend (python module)](Architecture/backend)
-### [Data structures](Architecture/structures)
+### [Frontend (chef command line tool, module API)](frontend)
+### [Backend (python module)](backend)
+### [Data structures](structures)
 
 
