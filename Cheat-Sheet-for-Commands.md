@@ -1,11 +1,21 @@
+The pipy installation of `chefkoch` provides the latest version on the `master`-branch, but for developement, the installation should happen from within the project folder. Therefore got to the `chefkoch` repsitory and type
 ```
 pip install -e .
+```
+to install chefkoch from your local repository. This automatically executes
+```
 pip install -r requirements.txt
+```
+but to write the documentation and to run the tests, there are additional packages needed. You can install them with
+```
 pip install -U -r requirements-dev.txt
-
-cd tests
-python3 -m unittest test_chefkoch
-
+```
+There are two kinds of tests included in the developement process. The first kind are unit tests/test cases found in the `test` folder. They can be run by
+``` 
+python3 -m unittest test.test_chefkoch
+```
+Also, there are contunious integration tests, that protect the master branch from unqualified pushes.
+```
 make doc
 make stylecheck
 ```
