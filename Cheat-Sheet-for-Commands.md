@@ -34,4 +34,4 @@ There will be a
 ```
 make doc
 ```
-command to execute both, but it's currently out of service (broken, Sophie will fix it).
+command to execute both, but it's currently out of service (fixed soon).
