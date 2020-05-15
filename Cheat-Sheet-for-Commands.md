@@ -14,8 +14,24 @@ There are two kinds of tests included in the developement process. The first kin
 ``` 
 python3 -m unittest test.test_chefkoch
 ```
-Also, there are contunious integration tests, that protect the master branch from unqualified pushes.
+Also, there are contunious integration tests, that protect the master branch from unqualified pushes. They run the makefile and the unit tests. The first complaint will be about code style which you can check with
 ```
-make doc
 make stylecheck
 ```
+There is a command that fixes all easy code style problems which is
+```
+make black
+```
+The documentation of chefkoch uses sphinx which collects the documentation string from the code and fits them into an html page. To collect the doc-strings, use
+```
+sphinx-apidoc doc chefkoch
+```
+To write out the collected doc-strings into the html pages, use
+```
+sphinx-build doc build/doc
+```
+There will be a
+```
+make doc
+```
+command to execute both, but it's currently out of service (broken, Sophie will fix it).
