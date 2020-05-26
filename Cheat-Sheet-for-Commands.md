@@ -2,7 +2,11 @@ The pipy installation of `chefkoch` provides the latest version on the `master`-
 ```
 pip install -e .
 ```
-to install chefkoch from your local repository. This automatically executes
+to install chefkoch from your local repository. To check if chefkoch works, try
+```
+chef --version
+```
+If this runs without an error, the installation was successful. `pip install -e .` automatically executes
 ```
 pip install -r requirements.txt
 ```
