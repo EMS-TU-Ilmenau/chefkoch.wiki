@@ -4,7 +4,7 @@ pip install -e .
 ```
 to install chefkoch from your local repository. To check if chefkoch works, try
 ```
-chef --version
+chef version
 ```
 If this runs without an error, the installation was successful. `pip install -e .` automatically executes
 ```
