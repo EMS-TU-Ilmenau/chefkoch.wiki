@@ -6,11 +6,15 @@ to install chefkoch from your local repository. To check if chefkoch works, try
 ```
 chef version
 ```
-If this runs without an error, the installation was successful. `pip install -e .` automatically executes
+If this runs without an error, the installation was successful. To make sure, you use the latest (or nearly the latest) version of the repository, try to execute
+```
+chef read recipe test/recipe.json
+```
+If this does not work, try pulling from the origin master branch another time and make sure, the branch you are currently on is up to date. It is not likely to be a problem with python requirements, because `pip install -e .` automatically executes
 ```
 pip install -r requirements.txt
 ```
-but to write the documentation and to run the tests, there are additional packages needed. You can install them with
+To write the documentation and to run the tests, there are additional packages needed. You can install them with
 ```
 pip install -U -r requirements-dev.txt
 ```
