@@ -2,7 +2,7 @@ Welcome to the `chefkoch` Wiki pages.
 
 # Main topics
 ### [Getting Started](CheatSheet)
-Find the most helpful commands all in one page.
+Installation: Find the most helpful commands all in one page.
 ### [Features and Purpose](purpose)
 This one gives an overview on the idea of chefkoch and of it's scientific workflow tool mission.
 ### [Frontend (chef command line tool, module API)](frontend)
