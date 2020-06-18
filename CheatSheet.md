@@ -6,11 +6,23 @@ to install chefkoch from your local repository. To check if chefkoch works, try
 ```
 chef version
 ```
-If this runs without an error, the installation was successful. To make sure, you use the latest (or nearly the latest) version of the repository, try to execute
+If this does not work, but 
+```
+which chef
+```
+returns something like `home/user/.local/bin/`, your linux installation might not have the PATH variable updated to look into the `~/.local/bin` directory. You can add this folder to PATH by typing
+```
+nano ~/.bashrc
+```
+which opens the settings for your current linux user and adding the line
+```
+export PATH=~/.local/bin:$PATH
+```
+Save and then, you can try `chef version` again. If this runs without an error, the installation was successful. To make sure, you use the latest (or nearly the latest) version of the repository, try to execute
 ```
 chef read recipe test/recipe.json
 ```
-If this does not work, try pulling from the origin master branch another time and make sure, the branch you are currently on is up to date. It is not likely to be a problem with python requirements, because `pip install -e .` automatically executes
+If this does not work, try pulling from the origin master branch another time and make sure, the branch you are currently on is up to date and that you installed chefkoch using `pip install -e .` instead of `pip install chefkoch`. The command `pip install -e .` also automatically installes all required python packages by executing
 ```
 pip install -r requirements.txt
 ```
