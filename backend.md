@@ -1,5 +1,23 @@
 # Backend
 
+
+
+```
+class A(object):
+    def __getattr__(self, key):
+        return "bla" + key
+
+    def __getitem__(self, key):
+        return "foo" + key
+
+>>> inst = A()
+>>> inst.blub
+blablub
+>>> inst['bar']
+foobar
+```
+
+
 ```mermaid
 classDiagram
 
@@ -27,7 +45,15 @@ class Fridge {
     __init__(chef, basePath) Instantiate Directory as Fridge
     update() Update the internal item map
 }
-Item --> Fridge
+HyperItem --> Fridge
+
+class HyperItem {
+    name : str
+    items : map <hash> of Item
+    find()
+}
+Item --> HyperItem
+
 
 class Item {
     fridge : Fridge
@@ -39,20 +65,45 @@ class Item {
     check() Check if the file and its reflog exists and if the reflog itself is uncanged (hash check)
 }
 
-class StepPython {
-    <<inherits from Step>>
+class TarBall {
+    __init__(Resource)
+    verify()
+    create()
+    extract()
 }
-StepPython --|> Step
+
+class Resource {
+    <<inherits from Item>>
+    ...
+}
+Resource --|> Item
+TarBall <--> Resource
 
 class StepShell {
     <<inherits from Step>>
 }
 StepShell --|> Step
+StepShell --> Resource
+
+class StepPython {
+    <<inherits from Step>>
+}
+StepPython --|> Step
 
 class StepSubRecipe {
     <<inherits all from Step>>
 }
 StepSubRecipe --|> Step
+
+class StepBuiltIn {
+    <<inherits all from Step>>
+}
+StepBuiltIn --|> Step
+
+class StepBuiltInCollect {
+    ...
+}
+StepBuiltInCollect --|> StepBuiltIn
 
 class Step {
     <<inherits from Item>>
@@ -61,12 +112,6 @@ class Step {
 }
 Step --|> Item
 Logger --> Step
-
-class Resource {
-    <<inherits from Item>>
-    ...
-}
-Resource --|> Item
 
 class JSONContainer {
     !!! Is Read-Only if filename is specified
@@ -84,6 +129,7 @@ class Configuration {
 }
 
 class YAMLContainer {
+    !!! Is Read-Only
     __init__(filename) Read YAML configuration
     __getattr__() Return element or subcontainer
     __hasattr__() Check if YAML contains an item of given name
