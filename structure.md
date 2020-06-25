@@ -231,7 +231,7 @@ The Command-Line-Interface (CLI) is organized as a set of subcommands operating 
 |   |   |-- 86eaa918.json
 |   |   |-- 86eaa918.log
 |   |-- tex_paper
-|   |   |-- 0029ffbe --> /resources/tex_paper
+|   |   |-- 0029ffbe (tar-ball, basierend auf /resources/tex_paper)
 |   |   |-- 0029ffbe.json
 |   |-- raw_data
 |   |   |-- 31778bfc --> /resources/raw_data.npy
