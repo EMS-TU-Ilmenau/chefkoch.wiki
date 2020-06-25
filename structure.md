@@ -137,7 +137,7 @@ options:
 
 resource:
     raw_data: resource/raw_data.npy
-    tex_paper: resource/tex_paper
+    tex_paper: resource/paper
 
 flavour: flavour.yml
 
