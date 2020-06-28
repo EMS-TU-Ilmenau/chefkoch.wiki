@@ -45,20 +45,21 @@ class Fridge {
     __init__(chef, basePath) Instantiate Directory as Fridge
     update() Update the internal item map
 }
-HyperItem --> Fridge
+FridgeShelf --> Fridge
 
-class HyperItem {
+class FridgeShelf {
     name : str
     items : map <hash> of Item
     find()
 }
-Item --> HyperItem
+Item --> FridgeShelf
 
 
 class Item {
     fridge : Fridge
     filename : str
     reflog : JSONContainer
+    shelf : FridgeShelf
     __init__(fridge, name, ...)
     createHash() Create a has file for the main file object
     checkHash() Check if the hash file is 
