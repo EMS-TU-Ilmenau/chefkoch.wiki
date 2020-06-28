@@ -116,8 +116,8 @@ Logger --> Step
 class JSONContainer {
     !!! Is Read-Only if filename is specified
     __init__(filename=str) Create Container or load JSON from file
-    __getattr__() Return element
-    __setattr__() Add an element
+    __getitem__() Return element
+    __setitem__() Add an element
     save(filename) 
 }
 JSONContainer --> Item
@@ -131,8 +131,8 @@ class Configuration {
 class YAMLContainer {
     !!! Is Read-Only
     __init__(filename) Read YAML configuration
-    __getattr__() Return element or subcontainer
-    __hasattr__() Check if YAML contains an item of given name
+    __getitem__() Return element or subcontainer
+    __hasitem__() Check if YAML contains an item of given name
     items : map of object
 }
 YAMLContainer --|> Configuration
