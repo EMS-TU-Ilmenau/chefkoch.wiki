@@ -41,7 +41,7 @@ Logger --> Chefkoch : 1
 class Fridge {
     chef : Chefkoch
     basePath : str
-    items : map of Item
+    shelfs : map of FridgeShelfs
     __init__(chef, basePath) Instantiate Directory as Fridge
     update() Update the internal item map
 }
@@ -56,7 +56,7 @@ Item --> FridgeShelf
 
 
 class Item {
-    fridge : Fridge
+    fridgeshelf : FridgeShelf
     filename : str
     reflog : JSONContainer
     shelf : FridgeShelf
