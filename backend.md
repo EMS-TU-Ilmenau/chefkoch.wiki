@@ -35,8 +35,8 @@ class Chefkoch {
     
 }
 Fridge --> Chefkoch
-Recipe --> Chefkoch
 Plan --> Chefkoch
+Recipe --> Chefkoch
 Scheduler --> Chefkoch
 Logger --> Chefkoch
 Configuration --> Chefkoch
@@ -44,11 +44,7 @@ Configuration --> Chefkoch
 class Fridge {
     chef : Chefkoch
     basePath : str
-<<<<<<< Updated upstream
-    shelfs : map of FridgeShelfs
-=======
     items : map of Shelf
->>>>>>> Stashed changes
     __init__(chef, basePath) Instantiate Directory as Fridge
     update() Update the internal item map
 }
@@ -60,18 +56,26 @@ class Shelf {
     name : str
     items : map (?)
 }
+FlavourShelf --|> Shelf
 ItemShelf --|> Shelf
 
 class FlavourShelf {
     <<of Shelf>>
-    items : list of Flavour
+    items : list of object
 }
-FlavourShelf --|> Shelf
+FlavourLinearRange --|> FlavourShelf
+FlavourLogarithmicRange --|> FlavourShelf
+Resource --> FlavourShelf : as list object
 
-class Flavour {
-    ...
+class FlavourLinearRange {
+    <<of FlavourShelf>>
+    __init__(start, stop, step)
 }
-Flavour --> FlavourShelf : list
+
+class FlavourLogarithmicRange {
+    <<of FlavourShelf>>
+    __init__(start, stop, step)
+}
 
 class ItemShelf {
     <<of Shelf>>
@@ -84,9 +88,6 @@ Item --> ItemShelf : map
 
 
 class Item {
-<<<<<<< Updated upstream
-    fridgeshelf : FridgeShelf
-=======
     <<abstract base class>>
     createHash() Create a has file for the main file object
     checkHash() Check if the hash file is 
@@ -99,7 +100,6 @@ Result --|> Item
 class Result {
     <<of Item>>
     shelf : Shelf
->>>>>>> Stashed changes
     filename : str
     scheduler : Scheduler
     reflog : JSONContainer
@@ -111,6 +111,7 @@ JSONContainer --> Result
 Logger --> Result
 
 class TarBall {
+    <<of Resource>>
     __init__(Resource)
     verify()
     create()
@@ -121,28 +122,33 @@ class Resource {
     <<of Item>>
     ...
 }
-TarBall <--> Resource
-
-class StepShell {
-    <<of Step>>
-}
-StepShell --|> Step
-StepShell --> Resource
-
-class StepPython {
-    <<of Step>>
-}
-StepPython --|> Step
-
-class StepSubRecipe {
-    <<of Step>>
-}
-StepSubRecipe --|> Step
+TarBall --|> Resource
 
 class StepBuiltIn {
     <<abstract class of Step>>
 }
-StepBuiltIn --|> Step
+
+
+class StepResource {
+    <<abstract class of Step>>
+    resource : Resource
+}
+StepShell --|> StepResource
+StepPython --|> StepResource
+StepSubRecipe --|> StepResource
+
+class StepShell {
+    <<of Step>>
+}
+StepResource --> Resource
+
+class StepPython {
+    <<of Step>>
+}
+
+class StepSubRecipe {
+    <<of Step>>
+}
 
 class StepBuiltInCollect {
     <<of StepBuiltIn>>
@@ -154,6 +160,8 @@ class Step {
     logfile : Logger
     mapping : map str -> str
 }
+StepResource --|> Step
+StepBuiltIn --|> Step
 Result --> Step
 
 class JSONContainer {
