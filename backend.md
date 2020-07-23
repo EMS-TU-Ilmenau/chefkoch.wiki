@@ -2,7 +2,7 @@
 
 
 
-```
+```python
 class A(object):
     def __getattr__(self, key):
         return "bla" + key
@@ -24,47 +24,91 @@ classDiagram
 class Chefkoch {
     <<Main instance>>
     basePath : str
-    configuration : Configuration
-    recipe : Recipe
     fridge : Fridge
+    recipe : Recipe
+    plan : Plan
+    configuration : Configuration
     logger : Logger
     scheduler : Scheduler
     cook(*targets) 
     __init__(cheffile)
     
 }
-Fridge --> Chefkoch : 1
-Configuration --|> Chefkoch : 1
-Recipe --> Chefkoch : 1
-Logger --> Chefkoch : 1
+Fridge --> Chefkoch
+Recipe --> Chefkoch
+Plan --> Chefkoch
+Scheduler --> Chefkoch
+Logger --> Chefkoch
+Configuration --> Chefkoch
 
 class Fridge {
     chef : Chefkoch
     basePath : str
+<<<<<<< Updated upstream
     shelfs : map of FridgeShelfs
+=======
+    items : map of Shelf
+>>>>>>> Stashed changes
     __init__(chef, basePath) Instantiate Directory as Fridge
     update() Update the internal item map
 }
-FridgeShelf --> Fridge
+Shelf --> Fridge : map
 
-class FridgeShelf {
+class Shelf {
+    <<abstract base class>>
+    fridge : Fridge
+    name : str
+    items : map (?)
+}
+ItemShelf --|> Shelf
+
+class FlavourShelf {
+    <<of Shelf>>
+    items : list of Flavour
+}
+FlavourShelf --|> Shelf
+
+class Flavour {
+    ...
+}
+Flavour --> FlavourShelf : list
+
+class ItemShelf {
+    <<of Shelf>>
+    <<was: FridgeShelf>>
     name : str
     items : map <hash> of Item
     find()
 }
-Item --> FridgeShelf
+Item --> ItemShelf : map
 
 
 class Item {
+<<<<<<< Updated upstream
     fridgeshelf : FridgeShelf
-    filename : str
-    reflog : JSONContainer
-    shelf : FridgeShelf
-    __init__(fridge, name, ...)
+=======
+    <<abstract base class>>
     createHash() Create a has file for the main file object
     checkHash() Check if the hash file is 
     check() Check if the file and its reflog exists and if the reflog itself is uncanged (hash check)
 }
+Resource --|> Item
+Step --|> Item
+Result --|> Item
+
+class Result {
+    <<of Item>>
+    shelf : Shelf
+>>>>>>> Stashed changes
+    filename : str
+    scheduler : Scheduler
+    reflog : JSONContainer
+    step : Step
+    shelf : FridgeShelf
+    __init__(fridge, name, ...)
+}
+JSONContainer --> Result
+Logger --> Result
 
 class TarBall {
     __init__(Resource)
@@ -74,45 +118,43 @@ class TarBall {
 }
 
 class Resource {
-    <<inherits from Item>>
+    <<of Item>>
     ...
 }
-Resource --|> Item
 TarBall <--> Resource
 
 class StepShell {
-    <<inherits from Step>>
+    <<of Step>>
 }
 StepShell --|> Step
 StepShell --> Resource
 
 class StepPython {
-    <<inherits from Step>>
+    <<of Step>>
 }
 StepPython --|> Step
 
 class StepSubRecipe {
-    <<inherits all from Step>>
+    <<of Step>>
 }
 StepSubRecipe --|> Step
 
 class StepBuiltIn {
-    <<inherits all from Step>>
+    <<abstract class of Step>>
 }
 StepBuiltIn --|> Step
 
 class StepBuiltInCollect {
-    ...
+    <<of StepBuiltIn>>
 }
 StepBuiltInCollect --|> StepBuiltIn
 
 class Step {
-    <<inherits from Item>>
+    <<abstract class of Item>>
     logfile : Logger
     mapping : map str -> str
 }
-Step --|> Item
-Logger --> Step
+Result --> Step
 
 class JSONContainer {
     !!! Is Read-Only if filename is specified
@@ -121,9 +163,9 @@ class JSONContainer {
     __setitem__() Add an element
     save(filename) 
 }
-JSONContainer --> Item
 
 class Configuration {
+    <<of YAMLContainer>>
     items : map of configuration items
     __init__(filename) Load configuration
     __getattr__ Retrieve a configuration item
@@ -131,20 +173,21 @@ class Configuration {
 
 class YAMLContainer {
     !!! Is Read-Only
+    filename : str
     __init__(filename) Read YAML configuration
     __getitem__() Return element or subcontainer
     __hasitem__() Check if YAML contains an item of given name
     items : map of object
 }
-YAMLContainer --|> Configuration
+Configuration --|> YAMLContainer
 
 class Plan {
     recipe : Recipe
-    jobs : list of Job
-    unfinished : Plan
+    jobs : list of Result
     __init__(recipe, *targets)
 }
-Plan --> Recipe
+Result --> Plan : list
+Scheduler --> Plan
 
 class Recipe {
     chef : Chefkoch
@@ -152,29 +195,27 @@ class Recipe {
     names : list of str
     steps : list of step
     __init__(filename) Load Recipe from file
-
 }
+Plan --> Recipe
 
 class Logger {
     __init__(filename) Create a logfile and use this container for logging
     log(level, message, *objects) Create a log entry
 }
 
-class Job {
-    scheduler : Scheduler
-    step : Step
-}
-Job --> Scheduler
-Job --> Step
-
 class Scheduler {
     chef : Chefkoch
-    plan : plan
-    
+    plan : Plan
+    workers : list of Worker
     __init__(chef, Plan)
     update() Update current status of scheduler
 }
-Scheduler --|> Plan
+Worker --> Scheduler : list
+
+class Worker {
+    scheduler : Scheduler
+}
+
 ```
 
 ### Helper Functions:
