@@ -169,7 +169,8 @@ class JSONContainer {
     __init__(filename=str) Create Container or load JSON from file
     __getitem__() Return element
     __setitem__() Add an element
-    save(filename) 
+    save(filename) saves dict to a given name
+    hash() computes hash over dict
 }
 
 class Configuration {
@@ -226,6 +227,95 @@ class Worker {
 
 ```
 
+### component Diagram
+WIP
+<img src="./Grafik/test.svg" width="2000"/>
+
+### Core
+```mermaid
+classDiagram
+
+class Chefkoch {
+    <<Main instance>>
+    basePath : str
+    fridge : Fridge
+    recipe : Recipe
+    plan : Plan
+    configuration : Configuration
+    logger : Logger
+    scheduler : Scheduler
+    cook(*targets) 
+    __init__(cheffile)
+    
+}
+
+class Configuration {
+    <<of YAMLContainer>>
+    items : map of configuration items
+    __init__(filename) Load configuration
+    __getattr__ Retrieve a configuration item
+}
+Configuration "1" --* "1" Chefkoch
+
+class Logger {
+    __init__(filename) Create a logfile and use this container for logging
+    log(level, message, *objects) Create a log entry
+}
+Logger "1" --* "1" Chefkoch
+```
+
+### Recipe
+
+### Scheduler
+### Container
+### Step
+### Item
+### Fridge
+``` mermaid
+classDiagram
+
+class Fridge {
+    chef : Chefkoch
+    basePath : str
+    items : map of Shelf
+    __init__(chef, basePath) Instantiate Directory as Fridge
+    update() Update the internal item map
+}
+
+class Shelf {
+    <<abstract base class>>
+    fridge : Fridge
+    name : str
+    items : map (?)
+}
+Shelf "*" --* "1" Fridge
+
+class FlavourShelf {
+    <<of Shelf>>
+    items : list of object
+}
+FlavourShelf --|> Shelf
+
+class FlavourLinearRange {
+    <<of FlavourShelf>>
+    __init__(start, stop, step)
+}
+FlavourLinearRange --|> FlavourShelf
+
+class FlavourLogarithmicRange {
+    <<of FlavourShelf>>
+    __init__(start, stop, step)
+}
+FlavourLogarithmicRange --|> FlavourShelf
+class ItemShelf {
+    <<of Shelf>>
+    <<was: FridgeShelf>>
+    name : str
+    items : map <hash> of Item
+    find()
+}
+ItemShelf --|> Shelf
+```
 ### Helper Functions:
 ```python
 def get_hash_from_file(file):
