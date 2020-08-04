@@ -267,8 +267,26 @@ Logger "1" --* "1" Chefkoch
 ### Recipe
 
 ### Scheduler
+```mermaid
+classDiagram
+
+class Scheduler {
+    chef : Chefkoch
+    plan : Plan
+    workers : list of Worker
+    __init__(chef, Plan)
+    update() Update current status of scheduler
+}
+
+
+class Worker {
+    scheduler : Scheduler
+}
+Scheduler --> Worker
+```
 ### Container
 ``` mermaid
+classDiagram
 
 class JSONContainer {
     !!! Is Read-Only if filename is specified
@@ -289,7 +307,85 @@ class YAMLContainer {
 }
 ```
 ### Step
+```mermaid
+classDiagram
+
+class StepBuiltIn {
+    <<abstract class of Step>>
+}
+
+
+class StepResource {
+    <<abstract class of Step>>
+    resource : Resource
+}
+StepShell --|> StepResource
+StepPython --|> StepResource
+StepSubRecipe --|> StepResource
+
+class StepShell {
+    <<of Step>>
+}
+
+class StepPython {
+    <<of Step>>
+}
+
+class StepSubRecipe {
+    <<of Step>>
+}
+
+class StepBuiltInCollect {
+    <<of StepBuiltIn>>
+}
+StepBuiltInCollect --|> StepBuiltIn
+
+class Step {
+    <<abstract class of Item>>
+    logfile : Logger
+    mapping : map str -> str
+}
+StepResource --|> Step
+StepBuiltIn --|> Step
+
+```
 ### Item
+```mermaid
+
+classDiagram
+class Item {
+    <<abstract base class>>
+    createHash() hashname
+    checkHash() Bool
+    check() Bool
+}
+
+class Result {
+    <<of Item>>
+    shelf : Shelf
+    filename : str
+    scheduler : Scheduler
+    reflog : JSONContainer
+    step : Step
+    shelf : FridgeShelf
+    __init__(fridge, name, ...)
+}
+Result --|> Item
+
+class TarBall {
+    __init__(Resource)
+    verify()
+    create()
+    extract()
+}
+
+class Resource {
+    <<of Item>>
+    ...
+}
+Resource --|> Item
+Resource --> TarBall
+```
 ### Fridge
 ``` mermaid
 classDiagram
@@ -298,8 +394,8 @@ class Fridge {
     chef : Chefkoch
     basePath : str
     items : map of Shelf
-    __init__(chef, basePath) Instantiate Directory as Fridge
-    update() Update the internal item map
+    __init__(chef, basePath) Fridge
+    update() None
 }
 
 class Shelf {
