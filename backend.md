@@ -265,6 +265,55 @@ Logger "1" --* "1" Chefkoch
 ```
 
 ### Recipe
+``` mermaid
+classDiagram
+
+class Recipe {
+    nodes: List of Node
+    __init__(nodelist) Load Recipe from file
+    __getitem__(item)
+    inputIsOutput(input)
+    inputIsValid(input)
+    inputIntegrity()
+    findCircles()
+    recursiveDFS(node, nodesOnTheWay)
+}
+Plan --> Recipe
+Node --> Recipe
+
+class Plan {
+    recipe : Recipe
+    jobs : list of Result
+    __init__(recipe, *targets)
+}
+Result --> Plan : list
+Scheduler --> Plan
+
+class Name {
+    def __init__(name)
+    def is_ascii(name)
+}
+
+class Flavour {
+    tostring()
+}
+
+class StepSource {
+    def __init__(self, stepsource)    
+}
+
+class FileParamValue {
+    file : String
+    key : String
+    __init__(filepath, key)
+    tostring()
+}
+
+class Node {
+    __init__(name, inputdict, outputdict, stepsource)
+}
+
+```
 
 ### Scheduler
 ```mermaid
