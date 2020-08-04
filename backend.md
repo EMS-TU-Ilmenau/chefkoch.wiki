@@ -268,6 +268,26 @@ Logger "1" --* "1" Chefkoch
 
 ### Scheduler
 ### Container
+``` mermaid
+
+class JSONContainer {
+    !!! Is Read-Only if filename is specified
+    __init__(filename=str) Create Container or load JSON from file
+    __getitem__() Return element
+    __setitem__() Add an element
+    save(filename) saves dict to a given name
+    hash() computes hash over dict
+}
+
+class YAMLContainer {
+    !!! Is Read-Only
+    filename : str
+    __init__(filename) Read YAML configuration
+    __getitem__() Return element or subcontainer
+    __hasitem__() Check if YAML contains an item of given name
+    items : map of object
+}
+```
 ### Step
 ### Item
 ### Fridge
