@@ -145,6 +145,7 @@ kitchen: kitchenfile.yml
 
 recipe:
     compute_a:
+        type: python
         resource: steps/dosomething.py
         inputs:
             data: raw_data
@@ -154,6 +155,7 @@ recipe:
             result: z
     
     render_figure_z:
+        type: python
         resource: steps/render_figure.py
         inputs:
             data: z
@@ -168,6 +170,7 @@ recipe:
         outputs:
             1: paper
 
+        type: shell
         resource: steps/compile_latex.sh
         inputs: 
 
@@ -181,6 +184,39 @@ TODO: A comprehensive definition of possible options here.
 **`flavour.yml:`**
 ```
 flavour:
+    num_lambda:
+        # These entries are the entries in the Configuration object:
+        - range_low: {type: log, start: 1e-3, stop:1e3, count=7}
+        - range_high: {type: log, start: 1e7, 1e19, count= 5}
+        - range_lin: {type:lin, start: 8, stop:12, step: 1}
+    # exemplary entry in the corresponding FlavourShelf 'num_N': [1e-3, 0.01, 0.1, 1., 8, 9, 10., 11, 12, 100., 1e3, 1e7, 1e10, 1e13, 1e16, 1e19]
+
+    num_N:
+        # These entries are the entries in the Configuration object:
+        type: lin
+        start: 10
+        stop: 20
+        step: 2
+    # exemplary entry in the corresponding FlavourShelf 'num_N': [10, 12, 14, 16, 18, 20]
+
+    num_K:
+        # These entries are the entries in the Configuration object:
+        - 1
+        - 2
+        - 3
+        - 7
+        - 8
+    # exemplary entry in the corresponding FlavourShelf 'num_K': [1, 2, 3, 7, 8]
+
+    algorithm:
+        # These entries are the entries in the Configuration object:
+        - BP
+        - OMP
+        - ISTA
+        - FISTA
+        - TWISTA
+    # exemplary entry in the corresponding FlavourShelf 'algorithm': ['BP', 'OMP', 'ISTA', 'FISTA', 'TWISTA']
+
     TBC from current definitions
 ```
 
@@ -193,6 +229,50 @@ kitchen:
 ```
 
 TODO: A comprehensive definition of possible options here.
+
+---
+## Getting started: What chefkoch does upon invokation
+---
+
+1. **Load the Configuration**
+    1. Create an empty Configuration object, this object already contains the default values for all configuration options that have default values (i.e. {'cheffile': './cheffile'})
+    2. Parse the fixed command line arguments for the cheffile definition (i.e. '--cheffile')
+    3. Extend the configuration object by the contents of the cheffile
+    4. Parse thefixed command line arguments for the "other" file definitions (those that can be defined as links within the cheffile), (i.e. 'kitchenfile', 'flavourfile', ...)
+    5. Extend the configuration object by the contents of any linked file in the first level of the configuration
+    6. Parse any other fixed command line arguments (those that have single-dash or double-dashes upfront their argument name)
+    7. Parse any other command line arguments (additional options)
+
+*Now, chefkoch knows all settings explicitly from the in-memory Configuraition objects. There are no links to any configuration files whatsoever that might impact what chefkoch does from now on (except throwing exceptions if something is inconsistent). Chefkoch is now in the "spoiled-child"-operation mode.*
+
+2. **Populate the Fridge**
+    1. Create a Fridge object
+    2. For every resource entry in Configuration.resources, create an ItemShelf and create a Resource object for each file in the resource definition
+    3. For every Flavour entry in Configuration.flavours, evaluate the explicit list of parameter variations from the configuration entries and create a FlavourShelf with this explicit list
+    4. For every Recipe entry (these represent steps!) in Configuration.recipe, create an ItemShelf and create a Resource object for each of the step source definition files
+       Example: (see above) `Configuration.recipe.compute_A.resource` points to the source code for this recipe. This file will be processed just as a regular resource (code file will be hashed and added to the ItemShelf for this resource accordingly)
+    5. 
+
+*Now the Fridge contains Shelves for all resources and flavours and the entries in those shelves completely define the scope of flavours permutations (we'll need that later on). To be explicit: Every flavour is fully defined from the permutation of the FridgeShelf entries contained herein.*
+
+3. **Create the Recipe object**
+    1. Create a Recipe object based on the COnfiguration object and the freshly populated Fridge object. During the Instantiation of the Recipe object, the elements of the `Configuration.recipe` section will be iterated multiple times:
+    2. Create a list of all result names (i.e. the outputs of each step). Throw an exception if any one of those step result names is already present in the Fridge as a FridgeShelf (that means that there would be wither a resource, step or parameter of exactly this name). Create an empty (we'll populate it later) ItemShelf for each of those names, just to catch if there are multiple output definitions (results)
+    3. Scan all input names in `Configuration.recipe` entries. Throw an exception if for any name NO Shelf in the Fridge exists
+    4. Scan the definition of the Recipe for circles (a circle occurs if an output is also input to itself or one if its prerequisite results)
+
+4. **Create a Plan**
+    - Maria's implementation (please extend from our previous discussion when there are holes in the explanation here)
+    - The Plan is created based on the list of target names
+    - Based on the Recipe a list of consecutive jobs must be created (no permutations so far, just a simple list)
+    - This list is now run multiple times and for all entries, where we already have fully populated Shelves (where there are entries in the shelves for all input definitions and none of the shelves are empty), create Result objects in each ItemShelf container that corresponds to one output of this step. Here, permutations of input steps will be considered, so the set of all Result objects that can be generated from the permutation of the set of different input values will be directly considered.
+    - For each created Result object, a JSONContainer will be created that directly maps the Input name to the explicit Item identity (FridgeShelf.name + Item.name). This ensures that we know exactly on which prerequisites any given Result was generated from. The hash of this JSONContainer is the identifier of the Result object in the ItemShelf corresponding to the output.
+    - While this interation takes place, add all created Result objects to the job list of the Plan in order of creation.
+    - Repeat until the list does not shrink anymore: With every scan through the list there should be more and more complete entries and more and more Result objects.
+
+5. **Instantiate the Scheduler and execute the Plan**
+*I love it when a plan comes together -- Hannibal Smith (The A-Team)*
+    1. tbd
 
 ---
 ## The Command-Line Interface 

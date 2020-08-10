@@ -63,19 +63,7 @@ class FlavourShelf {
     <<of Shelf>>
     items : list of object
 }
-FlavourLinearRange --|> FlavourShelf
-FlavourLogarithmicRange --|> FlavourShelf
 Resource --> FlavourShelf : as list object
-
-class FlavourLinearRange {
-    <<of FlavourShelf>>
-    __init__(start, stop, step)
-}
-
-class FlavourLogarithmicRange {
-    <<of FlavourShelf>>
-    __init__(start, stop, step)
-}
 
 class ItemShelf {
     <<of Shelf>>
@@ -202,7 +190,7 @@ class Recipe {
     chef : Chefkoch
     filename : str
     names : list of str
-    steps : list of step
+    steps : list of str
     __init__(filename) Load Recipe from file
 }
 Plan --> Recipe
