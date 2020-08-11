@@ -449,17 +449,6 @@ class FlavourShelf {
 }
 FlavourShelf --|> Shelf
 
-class FlavourLinearRange {
-    <<of FlavourShelf>>
-    __init__(start, stop, step)
-}
-FlavourLinearRange --|> FlavourShelf
-
-class FlavourLogarithmicRange {
-    <<of FlavourShelf>>
-    __init__(start, stop, step)
-}
-FlavourLogarithmicRange --|> FlavourShelf
 class ItemShelf {
     <<of Shelf>>
     <<was: FridgeShelf>>
