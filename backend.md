@@ -47,6 +47,9 @@ class Fridge {
     items : map of Shelf
     __init__(chef, basePath) Instantiate Directory as Fridge
     update() Update the internal item map
+    makeDirectory() creates the directories
+    makeResources() creates the resources
+    makeFlavours() creates the flavours
 }
 Shelf --> Fridge : map
 
@@ -62,6 +65,9 @@ ItemShelf --|> Shelf
 class FlavourShelf {
     <<of Shelf>>
     items : list of object
+    ranges(f) translates log-range-entries into valuelists
+    makeFullList(Flavours) parses flavour dictionary and transalates to values
+
 }
 Resource --> FlavourShelf : as list object
 
@@ -433,6 +439,9 @@ class Fridge {
     items : map of Shelf
     __init__(chef, basePath) Fridge
     update() None
+    makeDirectory(path) None
+    makeResources(Resources(dict), bool)
+    makeFlavours(Flavours)
 }
 
 class Shelf {
@@ -440,12 +449,19 @@ class Shelf {
     fridge : Fridge
     name : str
     items : map (?)
+    path : str
+    __init__(fridge, name)
+    __len__()
+    __next__()
+    __iter__()
 }
 Shelf "*" --* "1" Fridge
 
 class FlavourShelf {
     <<of Shelf>>
     items : list of object
+    ranges(f(dict))
+    makeFullList(Flavours)
 }
 FlavourShelf --|> Shelf
 
