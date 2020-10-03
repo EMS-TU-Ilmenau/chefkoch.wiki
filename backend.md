@@ -47,9 +47,10 @@ class Fridge {
     items : map of Shelf
     __init__(chef, basePath) Instantiate Directory as Fridge
     update() Update the internal item map
-    makeDirectory() creates the directories
-    makeResources() creates the resources
-    makeFlavours() creates the flavours
+    makeDirectory(path) creates the directories
+    makeResources(Resources, recipe(bool)) creates the resources
+    makeFlavours(flavours) creates the flavours
+    makeItemShelves(outputs) creates the Itemshelves 
 }
 Shelf --> Fridge : map
 
@@ -58,6 +59,11 @@ class Shelf {
     fridge : Fridge
     name : str
     items : map (?)
+
+    __init__(self, fridge, name)
+    __len__()
+    __next__()
+    __iter__()
 }
 FlavourShelf --|> Shelf
 ItemShelf --|> Shelf
@@ -442,6 +448,7 @@ class Fridge {
     makeDirectory(path) None
     makeResources(Resources(dict), bool)
     makeFlavours(Flavours)
+    makeItemShelves(ouputs)
 }
 
 class Shelf {
