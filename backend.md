@@ -50,7 +50,8 @@ class Fridge {
     makeDirectory(path) creates the directories
     makeResources(Resources, recipe(bool)) creates the resources
     makeFlavours(flavours) creates the flavours
-    makeItemShelves(outputs) creates the Itemshelves 
+    makeItemShelves(outputs) creates the Itemshelves
+    getItem(name) get a specific item
 }
 Shelf --> Fridge : map
 
@@ -120,7 +121,8 @@ class TarBall {
 
 class Resource {
     <<of Item>>
-    ...
+    createHash(self) creates a hash over the given resource
+
 }
 TarBall --|> Resource
 
@@ -132,6 +134,7 @@ class StepBuiltIn {
 class StepResource {
     <<abstract class of Step>>
     resource : Resource
+    executeStep() executes the correct step
 }
 StepShell --|> StepResource
 StepPython --|> StepResource
@@ -497,5 +500,10 @@ def get_hash_from_filename(filename):
 # General remarks
 
 # Command-line interface
-
+current options:
+1. **chef help** 
+    > displays all options currently available
+2. **chef test**
+    > initializes the chef-instance
+    > add "-o 'option=x'" to change the options
 # Module API
