@@ -233,6 +233,7 @@ class Worker {
 ### component Diagram
 WIP
 <img src="./Grafik/test.svg" width="2000"/>
+nochmal weiter abstrahierte Darstellung des Systems
 
 ### Core
 ```mermaid
@@ -370,6 +371,7 @@ class StepBuiltIn {
 class StepResource {
     <<abstract class of Step>>
     resource : Resource
+    executeStep()
 }
 StepShell --|> StepResource
 StepPython --|> StepResource
@@ -377,10 +379,12 @@ StepSubRecipe --|> StepResource
 
 class StepShell {
     <<of Step>>
+    __init__(shelf, depenendencies)
 }
 
 class StepPython {
     <<of Step>>
+    __init__(shelf, dependencies)
 }
 
 class StepSubRecipe {
@@ -409,6 +413,7 @@ class Item {
     <<abstract base class>>
     createHash() hashname
     checkHash() Bool
+    jsonHash()
     check() Bool
 }
 
@@ -434,6 +439,7 @@ class TarBall {
 class Resource {
     <<of Item>>
     ...
+    createHash
 }
 Resource --|> Item
 Resource --> TarBall
@@ -452,6 +458,7 @@ class Fridge {
     makeResources(Resources(dict), bool)
     makeFlavours(Flavours)
     makeItemShelves(ouputs)
+    getItem(name)
 }
 
 class Shelf {
@@ -472,6 +479,7 @@ class FlavourShelf {
     items : list of object
     ranges(f(dict))
     makeFullList(Flavours)
+    printFlavour()
 }
 FlavourShelf --|> Shelf
 
@@ -481,6 +489,7 @@ class ItemShelf {
     name : str
     items : map <hash> of Item
     find()
+    addItem(item)
 }
 ItemShelf --|> Shelf
 ```
