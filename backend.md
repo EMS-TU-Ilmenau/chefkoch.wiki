@@ -45,6 +45,7 @@ class Fridge {
     chef : Chefkoch
     basePath : str
     items : map of Shelf
+    logger : Loggerr of fridge-module
     __init__(chef, basePath) Instantiate Directory as Fridge
     update() Update the internal item map
     makeDirectory(path) creates the directories
@@ -52,6 +53,7 @@ class Fridge {
     makeFlavours(flavours) creates the flavours
     makeItemShelves(outputs) creates the Itemshelves
     getItem(name) get a specific item
+    getShelf(name) get a specific shelf
 }
 Shelf --> Fridge : map
 
@@ -71,9 +73,9 @@ ItemShelf --|> Shelf
 
 class FlavourShelf {
     <<of Shelf>>
-    items : list of object
-    ranges(f) translates log-range-entries into valuelists
+    ranges(f) translates log/lin-range-entries into valuelists
     makeFullList(Flavours) parses flavour dictionary and transalates to values
+    printFlavour()
 
 }
 Resource --> FlavourShelf : as list object
@@ -81,15 +83,16 @@ Resource --> FlavourShelf : as list object
 class ItemShelf {
     <<of Shelf>>
     <<was: FridgeShelf>>
-    name : str
-    items : map <hash> of Item
-    find()
+    find() find certain item in fridgeshelf
+    addItem(item) adds item to shelf
 }
 Item --> ItemShelf : map
 
 
 class Item {
     <<abstract base class>>
+    shelf : shelf of item
+    dependencies : dependencies of item
     createHash() Create a has file for the main file object
     checkHash() Check if the hash file is 
     check() Check if the file and its reflog exists and if the reflog itself is uncanged (hash check)
@@ -100,12 +103,7 @@ Result --|> Item
 
 class Result {
     <<of Item>>
-    shelf : Shelf
-    filename : str
-    scheduler : Scheduler
-    reflog : JSONContainer
-    step : Step
-    shelf : FridgeShelf
+    result: result of step
     __init__(fridge, name, ...)
 }
 JSONContainer --> Result
@@ -113,15 +111,18 @@ Logger --> Result
 
 class TarBall {
     <<of Resource>>
-    __init__(Resource)
-    verify()
-    create()
-    extract()
+    __init__(filename, listing)
+    pack(filename, files)
 }
 
 class Resource {
     <<of Item>>
-    createHash(self) creates a hash over the given resource
+    shelf : shelf of item
+    path : path to ressource
+    type : type of items
+    resourceHash : hash of used resource
+    createHash() creates a hash over the given resource
+    getContent(self) returns correct data type
 
 }
 TarBall --|> Resource
@@ -134,6 +135,8 @@ class StepBuiltIn {
 class StepResource {
     <<abstract class of Step>>
     resource : Resource
+    logger : logger for a step
+    __init__(shelf, dependencies, logger)
     executeStep() executes the correct step
 }
 StepShell --|> StepResource
@@ -142,11 +145,18 @@ StepSubRecipe --|> StepResource
 
 class StepShell {
     <<of Step>>
+    script : path to script
+    __init__(shelf, dependencies, logger)
+    executeStep()
 }
 StepResource --> Resource
 
 class StepPython {
     <<of Step>>
+    module: Module loaded to execute
+    found : indicates if "execute"-function exists in module
+    __init__(shelf, dependencies, logger)
+    executeStep()
 }
 
 class StepSubRecipe {
@@ -160,8 +170,7 @@ StepBuiltInCollect --|> StepBuiltIn
 
 class Step {
     <<abstract class of Item>>
-    logfile : Logger
-    mapping : map str -> str
+    mapping : dependencies
 }
 StepResource --|> Step
 StepBuiltIn --|> Step
@@ -169,26 +178,28 @@ Result --> Step
 
 class JSONContainer {
     !!! Is Read-Only if filename is specified
-    __init__(filename=str) Create Container or load JSON from file
-    __getitem__() Return element
-    __setitem__() Add an element
+    __init__(filename=str, data = dict) Create Container or load JSON from file
+    __getitem__(item) Return element
+    __setitem__(key, values) Add an element
     save(filename) saves dict to a given name
     hash() computes hash over dict
+    merge(container) merges data with information form oter container
 }
 
 class Configuration {
     <<of YAMLContainer>>
     items : map of configuration items
     __init__(filename) Load configuration
-    __getattr__ Retrieve a configuration item
+    __getitem__() Retrieve a configuration item
+    output(filename) save data
 }
 
 class YAMLContainer {
     !!! Is Read-Only
     filename : str
     __init__(filename) Read YAML configuration
-    __getitem__() Return element or subcontainer
-    __hasitem__() Check if YAML contains an item of given name
+    __getitem__(item) Return element or subcontainer
+    __hasattr__(name) Check if YAML contains an item of given name
     items : map of object
 }
 Configuration --|> YAMLContainer
@@ -211,8 +222,9 @@ class Recipe {
 Plan --> Recipe
 
 class Logger {
-    __init__(filename) Create a logfile and use this container for logging
-    log(level, message, *objects) Create a log entry
+    __init__(filename) : Create a logfile and use this container for logging
+    logspec(name, filename): specifies a certain logger
+    loglevel(level)
 }
 
 class Scheduler {
@@ -241,31 +253,41 @@ classDiagram
 
 class Chefkoch {
     <<Main instance>>
-    basePath : str
+    cheffile : cheffile in YAML-Container
+    configuration : Configurations
+    logger : main Logger-instance
     fridge : Fridge
     recipe : Recipe
     plan : Plan
-    configuration : Configuration
-    logger : Logger
     scheduler : Scheduler
     cook(*targets) 
-    __init__(cheffile)
+    __init__(firstpath, arguments)
     
 }
 
 class Configuration {
     <<of YAMLContainer>>
     items : map of configuration items
-    __init__(filename) Load configuration
-    __getattr__ Retrieve a configuration item
+    file : container for information
+    __init__(container, path, arguments): Load configuration
+    __getitem__(keyname):  Retrieve a configuration item
+    output(filename) : allows save configuration to a json-File
 }
 Configuration "1" --* "1" Chefkoch
 
 class Logger {
-    __init__(filename) Create a logfile and use this container for logging
-    log(level, message, *objects) Create a log entry
+    options : options
+    path : the path to main-directory
+    __init__(options, path) Create a logfile and use this container for logging
+    logspec(name, filename) : newLogger
+    loglevel(level) : logLevel
 }
 Logger "1" --* "1" Chefkoch
+
+class Whitelist {
+    __init__(*whitelist)
+    filter(record): filters the entries
+}
 ```
 
 ### Recipe
@@ -343,20 +365,24 @@ classDiagram
 
 class JSONContainer {
     !!! Is Read-Only if filename is specified
-    __init__(filename=str) Create Container or load JSON from file
+    __init__(filename=str, data=dict) Create Container or load JSON from file
     __getitem__() Return element
     __setitem__() Add an element
     save(filename) saves dict to a given name
     hash() computes hash over dict
+    __eq__(container) compares two dictionaries
+    merge(container) update data with a information from different container
 }
 
 class YAMLContainer {
     !!! Is Read-Only
     filename : str
+    data : Yaml-Container
     __init__(filename) Read YAML configuration
     __getitem__() Return element or subcontainer
-    __hasitem__() Check if YAML contains an item of given name
-    items : map of object
+    __hasattr__() Check if YAML contains an item of given name
+    save() : None
+
 }
 ```
 ### Step
@@ -371,6 +397,7 @@ class StepBuiltIn {
 class StepResource {
     <<abstract class of Step>>
     resource : Resource
+    logger : new logger
     executeStep()
 }
 StepShell --|> StepResource
@@ -379,12 +406,18 @@ StepSubRecipe --|> StepResource
 
 class StepShell {
     <<of Step>>
-    __init__(shelf, depenendencies)
+    script : path to script
+    __init__(shelf, depenendencies, logger)
+    executeStep()
 }
 
 class StepPython {
     <<of Step>>
-    __init__(shelf, dependencies)
+    module : python-module
+    found : boolean
+    __init__(shelf, dependencies, logger)
+    executeStep()
+
 }
 
 class StepSubRecipe {
@@ -398,8 +431,8 @@ StepBuiltInCollect --|> StepBuiltIn
 
 class Step {
     <<abstract class of Item>>
-    logfile : Logger
-    mapping : map str -> str
+    mapping : dependencies
+    __init__(shelf, dependencies)
 }
 StepResource --|> Step
 StepBuiltIn --|> Step
@@ -413,18 +446,12 @@ class Item {
     <<abstract base class>>
     createHash() hashname
     checkHash() Bool
-    jsonHash()
     check() Bool
 }
 
 class Result {
     <<of Item>>
-    shelf : Shelf
-    filename : str
-    scheduler : Scheduler
-    reflog : JSONContainer
-    step : Step
-    shelf : FridgeShelf
+    result: Result
     __init__(fridge, name, ...)
 }
 Result --|> Item
@@ -438,8 +465,11 @@ class TarBall {
 
 class Resource {
     <<of Item>>
-    ...
-    createHash
+    shelf : shelf of ressource
+    path : path to Ressource
+    type : str
+    createResourceHash()
+    getContent()
 }
 Resource --|> Item
 Resource --> TarBall
@@ -459,6 +489,7 @@ class Fridge {
     makeFlavours(Flavours)
     makeItemShelves(ouputs)
     getItem(name)
+    getShelf(name)
 }
 
 class Shelf {
@@ -467,6 +498,7 @@ class Shelf {
     name : str
     items : map (?)
     path : str
+    name : str
     __init__(fridge, name)
     __len__()
     __next__()
