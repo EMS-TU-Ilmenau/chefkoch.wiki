@@ -19,19 +19,22 @@ foobar
 
 
 ```mermaid
+
 classDiagram
 
 class Chefkoch {
     <<Main instance>>
-    basePath : str
+    path : str
+    cheffile: YAMLContainer
     fridge : Fridge
     recipe : Recipe
     plan : Plan
     configuration : Configuration
-    logger : Logger
+    logger : Logger (mainlogger)
+    corelogger: Logger
     scheduler : Scheduler
+    __init__(firstpath, arguments)
     cook(*targets) 
-    __init__(cheffile)
     
 }
 Fridge --> Chefkoch
@@ -46,7 +49,7 @@ class Fridge {
     basePath : str
     items : map of Shelf
     logger : Loggerr of fridge-module
-    __init__(chef, basePath) Instantiate Directory as Fridge
+    __init__(chef, config, basePath, logger) Instantiate Directory as Fridge
     update() Update the internal item map
     makeDirectory(path) creates the directories
     makeResources(Resources, recipe(bool)) creates the resources
@@ -97,6 +100,7 @@ class Item {
     checkHash() Check if the hash file is 
     check() Check if the file and its reflog exists and if the reflog itself is uncanged (hash check)
 }
+
 Resource --|> Item
 Step --|> Item
 Result --|> Item
@@ -189,8 +193,8 @@ class JSONContainer {
 class Configuration {
     <<of YAMLContainer>>
     items : map of configuration items
-    __init__(filename) Load configuration
-    __getitem__() Retrieve a configuration item
+    __init__(container, path, arguments) Load configuration
+    __getitem__(keyname) Retrieve a configuration item
     output(filename) save data
 }
 
@@ -222,7 +226,7 @@ class Recipe {
 Plan --> Recipe
 
 class Logger {
-    __init__(filename) : Create a logfile and use this container for logging
+    __init__(options, path) : Creates basic logger
     logspec(name, filename): specifies a certain logger
     loglevel(level)
 }
@@ -249,6 +253,7 @@ nochmal weiter abstrahierte Darstellung des Systems
 
 ### Core
 ```mermaid
+
 classDiagram
 
 class Chefkoch {
